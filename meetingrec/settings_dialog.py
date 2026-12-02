@@ -60,7 +60,7 @@ class SettingsDialog(tk.Toplevel):
         content = tk.Frame(self, bg=BG)
         content.pack(fill="both", expand=True, padx=(16, 0), pady=(12, 0))
         self._canvas = tk.Canvas(content, bg=BG, highlightthickness=0, bd=0)
-        vbar = DarkScrollbar(content, command=self._canvas.yview, trough=BG)
+        vbar = DarkScrollbar(content, command=self._canvas.yview)
         self._canvas.configure(yscrollcommand=vbar.set)
         vbar.pack(side="right", fill="y", padx=(0, 6))
         self._canvas.pack(side="left", fill="both", expand=True, padx=(0, 6))

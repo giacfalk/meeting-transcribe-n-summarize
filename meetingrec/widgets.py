@@ -3,6 +3,7 @@
 import tkinter as tk
 
 _TROUGH = "#181825"
+_TRACK = "#2a2a3a"      # the scrollbar groove: subtle but visible on the dark panels
 _THUMB = "#45475a"
 _THUMB_HOVER = "#585b70"
 _BG = "#1e1e2e"
@@ -76,7 +77,7 @@ class DarkScrollbar(tk.Canvas):
     widget's yview) -- used where the classic Tk scrollbar stays light/native on Windows.
     """
 
-    def __init__(self, parent, command, width=10, trough=_TROUGH):
+    def __init__(self, parent, command, width=10, trough=_TRACK):
         super().__init__(parent, width=width, bg=trough, highlightthickness=0, bd=0, takefocus=0)
         self._command = command
         self._lo, self._hi = 0.0, 1.0
@@ -115,7 +116,7 @@ def make_scrolled_text(parent, **opts):
     bg = opts.get("bg", _TROUGH)
     frame = tk.Frame(parent, bg=bg)
     text = tk.Text(frame, **opts)
-    bar = DarkScrollbar(frame, command=text.yview, trough=bg)
+    bar = DarkScrollbar(frame, command=text.yview)
     text.configure(yscrollcommand=bar.set)
     bar.pack(side="right", fill="y")
     text.pack(side="left", fill="both", expand=True)
