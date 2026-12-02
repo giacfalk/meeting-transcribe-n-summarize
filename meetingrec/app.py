@@ -150,6 +150,10 @@ class App:
         self._pending_lock = threading.Lock()
         self._power_timer = None
         self._last_on_power = osutil.on_external_power()
+        self._pulse_id = self._spin_id = None
+        self._spin_i = 0
+        self._activity = ""
+        self._last_output = None
 
         self._build()
         self._log(f"Meeting Recorder v{__version__}")
@@ -217,6 +221,8 @@ class App:
         self._status_lbl = tk.Label(bar, textvariable=self._status_var, font=FONT_STATUS,
                                      bg=BG_HEADER, fg=TEXT_SUB)
         self._status_lbl.pack(side=tk.RIGHT)
+        self._status_dot = tk.Label(bar, text="●", font=(SANS, 9), bg=BG_HEADER, fg=BTN_START)
+        self._status_dot.pack(side=tk.RIGHT, padx=(0, 7))
 
         # ---- main: a fixed-width control column on the left; the live
         #      transcript / notes panels fill the right (in live modes). ----
@@ -278,6 +284,8 @@ class App:
                        command=self._toggle_ontop, font=(SANS, 9), bg=BG, fg=TEXT_DIM,
                        selectcolor=BG, activebackground=BG, activeforeground=TEXT_DIM,
                        relief=tk.FLAT, bd=0).pack(pady=(6, 8))
+        make_button(col, t("app.btn.open_last"), self._open_last, SURFACE, TEXT_MAIN,
+                    (SANS, 9), active_bg=SURFACE_HI, padx=10, pady=5).pack(pady=(0, 6))
 
         # The "saving to" line is pinned at the very bottom of the column.
         self._dir_var = tk.StringVar(value=self._saving_to_text())
@@ -1086,8 +1094,10 @@ class App:
                 if job is None:
                     break
                 if job.suffix == ".wav":
+                    self.root.after(0, self._set_activity, t("app.activity.transcribing"))
                     self._do_transcribe(job)
                 else:
+                    self.root.after(0, self._set_activity, t("app.activity.summarizing"))
                     self._do_summarize(job)
             except Exception as exc:
                 self._log_from_thread(f"ERROR processing {job.name}: {exc} "
@@ -1133,6 +1143,7 @@ class App:
             self._log_from_thread(f"No speech detected in {wav.name}.")
             return
         self._log_from_thread(f"[OK] Transcript: {txt.name}")
+        self.root.after(0, self._set_last_output, txt)
         if not summarize.unavailable_reason(self.settings):
             self._enqueue(txt)
 
@@ -1152,6 +1163,7 @@ class App:
         out = files.summary_path(txt)
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(text + "\n", encoding="utf-8")
+        self.root.after(0, self._set_last_output, out)
         self._log_from_thread(f"[OK] Summary: {files.SUMMARY_SUBDIR}/{out.name}")
 
     # ---- Pending files (manual transcription / summarization) -----------
@@ -1211,15 +1223,50 @@ class App:
 
     def _set_status(self, key: str):
         self._status_var.set(t(f"app.status.{key}"))
-        color = {"recording": BTN_STOP, "ready": TEXT_SUB}.get(key, ACCENT)
-        self._status_lbl.config(fg=color)
+        color = {"recording": BTN_STOP, "ready": BTN_START}.get(key, ACCENT)
+        self._status_lbl.config(fg=TEXT_SUB if key == "ready" else color)
+        self._status_dot.config(fg=color)
+        self._pulse_dot(key == "recording")
+
+    def _pulse_dot(self, recording: bool):
+        if self._pulse_id:
+            self.root.after_cancel(self._pulse_id)
+            self._pulse_id = None
+        if not recording:
+            return
+
+        def blink(bright=True):
+            self._status_dot.config(fg=BTN_STOP if bright else "#6e3440")
+            self._pulse_id = self.root.after(650, blink, not bright)
+        blink()
+
+    def _set_activity(self, text: str):
+        """What the background worker is doing right now (drives the spinner label)."""
+        self._activity = text
+        if text and not self._spin_id:
+            self._spin()
+
+    def _spin(self):
+        with self._pending_lock:
+            active = len(self._pending)
+        if not active:
+            self._spin_id, self._activity = None, ""
+            self._queue_var.set("")
+            return
+        self._spin_i = (self._spin_i + 1) % 4
+        self._queue_var.set(f"{self._activity or t('app.activity.processing')}"
+                            f"{'.' * self._spin_i}")
+        self._spin_id = self.root.after(400, self._spin)
 
     def _refresh_status(self):
         """Update the queue label and the 'pending' button count (main thread)."""
         with self._pending_lock:
             pending_set = set(self._pending)
         active = len(pending_set)
-        self._queue_var.set(t("app.queue.processing", n=active) if active else "")
+        if active and not self._spin_id:
+            self._spin()                          # animate the activity while jobs run
+        elif not active:
+            self._queue_var.set("")
         waiting = sum(1 for f in self._pending_files() if f not in pending_set)
         self._pending_btn.config(
             text=t("app.btn.pending_count", n=waiting) if waiting else t("app.btn.pending"))
@@ -1262,6 +1309,16 @@ class App:
         except OSError as exc:
             self._log(f"Could not save settings: {exc}")
         self._log(f"Model changed to '{size}' (applies to new transcriptions)")
+
+    def _set_last_output(self, path: Path):
+        self._last_output = path
+
+    def _open_last(self):
+        """Open the most recent summary/transcript -- the thing just produced."""
+        if self._last_output and self._last_output.exists():
+            osutil.open_path(self._last_output)
+        else:
+            self._log("Nothing processed yet to open.")
 
     def _open_folder(self):
         try:
