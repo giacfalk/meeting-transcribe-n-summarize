@@ -131,7 +131,7 @@
   "app.btn.settings": "Настройки",
   "app.btn.generate_now": "Создать сейчас",
   "app.btn.working": "Обработка...",
-  "app.btn.open_last": "Открыть последний результат",
+  "app.btn.open_last": "Открыть последнее резюме",
   "app.label.model": "Модель",
   "app.label.live": "В реальном времени",
   "app.check.ontop": "Поверх других окон",

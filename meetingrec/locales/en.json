@@ -139,7 +139,7 @@
   "app.btn.settings": "Settings",
   "app.btn.generate_now": "Generate now",
   "app.btn.working": "Working...",
-  "app.btn.open_last": "Open last result",
+  "app.btn.open_last": "Open last summary",
   "app.label.model": "Model",
   "app.label.live": "Live",
   "app.check.ontop": "Keep window on top",

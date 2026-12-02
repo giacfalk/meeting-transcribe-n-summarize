@@ -50,6 +50,7 @@ class SettingsDialog(tk.Toplevel):
         self.configure(bg=BG)
         self.transient(master)
         self.resizable(False, False)
+        self.withdraw()                 # build hidden; reveal once the dark title bar is set
 
         # ---- tab bar + a scrollable area holding the stacked tab pages ---
         tabbar = tk.Frame(self, bg=BG)
@@ -105,8 +106,8 @@ class SettingsDialog(tk.Toplevel):
         self.update_idletasks()
         widest = max(self._pages[k].winfo_reqwidth() for k in _TABS)
         tallest = max(self._pages[k].winfo_reqheight() for k in _TABS)
-        self._canvas.configure(width=widest,
-                               height=min(tallest, max(320, self.winfo_screenheight() - 240)))
+        cap = min(500, self.winfo_screenheight() - 200)   # a compact default; taller tabs scroll
+        self._canvas.configure(width=widest, height=min(tallest, max(300, cap)))
         self._show_tab("transcription")
         self.update_idletasks()
         osutil.set_dark_titlebar(self)
@@ -114,6 +115,7 @@ class SettingsDialog(tk.Toplevel):
         y = max(20, min(master.winfo_rooty() + 24, self.winfo_screenheight() - h - 60))
         self.geometry(f"+{x}+{y}")
         self.resizable(False, True)   # fixed width; drag it taller if you like
+        self.deiconify()              # now show it, with the dark title bar already applied
         self.grab_set()
 
     # ---- tab switching --------------------------------------------------

@@ -131,7 +131,7 @@
   "app.btn.settings": "Ustawienia",
   "app.btn.generate_now": "Generuj teraz",
   "app.btn.working": "Przetwarzanie...",
-  "app.btn.open_last": "Otwórz ostatni wynik",
+  "app.btn.open_last": "Otwórz ostatnie podsumowanie",
   "app.label.model": "Model",
   "app.label.live": "Na żywo",
   "app.check.ontop": "Utrzymuj okno na wierzchu",

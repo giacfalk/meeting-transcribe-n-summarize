@@ -131,7 +131,7 @@
   "app.btn.settings": "설정",
   "app.btn.generate_now": "지금 생성",
   "app.btn.working": "작업 중...",
-  "app.btn.open_last": "마지막 결과 열기",
+  "app.btn.open_last": "마지막 요약 열기",
   "app.label.model": "모델",
   "app.label.live": "실시간",
   "app.check.ontop": "창을 항상 위에 표시",

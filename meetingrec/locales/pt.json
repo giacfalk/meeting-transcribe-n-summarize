@@ -131,7 +131,7 @@
   "app.btn.settings": "Configurações",
   "app.btn.generate_now": "Gerar agora",
   "app.btn.working": "Processando...",
-  "app.btn.open_last": "Abrir último resultado",
+  "app.btn.open_last": "Abrir último resumo",
   "app.label.model": "Modelo",
   "app.label.live": "Ao vivo",
   "app.check.ontop": "Manter janela em primeiro plano",

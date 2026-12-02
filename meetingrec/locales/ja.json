@@ -131,7 +131,7 @@
   "app.btn.settings": "設定",
   "app.btn.generate_now": "今すぐ生成",
   "app.btn.working": "処理中...",
-  "app.btn.open_last": "前回の結果を開く",
+  "app.btn.open_last": "最新の要約を開く",
   "app.label.model": "モデル",
   "app.label.live": "ライブ",
   "app.check.ontop": "常に手前に表示",

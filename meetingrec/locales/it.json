@@ -131,7 +131,7 @@
   "app.btn.settings": "Impostazioni",
   "app.btn.generate_now": "Genera ora",
   "app.btn.working": "Elaborazione...",
-  "app.btn.open_last": "Apri ultimo risultato",
+  "app.btn.open_last": "Apri ultimo riepilogo",
   "app.label.model": "Modello",
   "app.label.live": "In tempo reale",
   "app.check.ontop": "Mantieni finestra in primo piano",
