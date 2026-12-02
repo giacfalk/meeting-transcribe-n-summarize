@@ -227,6 +227,7 @@ class DualChannelRecorder:
         self._alive = [False, False]
         self._received = [0, 0]          # frames captured per channel
         self._nonzero = [False, False]   # has the channel ever been above digital zero?
+        self._level = [0.0, 0.0]          # latest RMS per channel, for the live meter
         self._lock = threading.Lock()         # guards the buffers
         self._write_lock = threading.Lock()   # serializes writes to the file
         self._threads: list = []
@@ -281,6 +282,14 @@ class DualChannelRecorder:
             return 0.0
         return time.monotonic() - self._last_sound_time
 
+    @property
+    def mic_level(self) -> float:
+        return self._level[MIC] if self.is_recording else 0.0
+
+    @property
+    def system_level(self) -> float:
+        return self._level[SYSTEM] if self.is_recording else 0.0
+
     def _capture(self, ch: int) -> None:
         numframes = int(self.sample_rate * self._CHUNK_SECONDS)
         try:
@@ -288,7 +297,9 @@ class DualChannelRecorder:
                 while self.is_recording:
                     data = np.asarray(rec.record(numframes=numframes), dtype=np.float32)
                     samples = data.mean(axis=1) if data.ndim > 1 else data
-                    if rms(samples) > self.silence_threshold:
+                    level = rms(samples)
+                    self._level[ch] = level
+                    if level > self.silence_threshold:
                         self._last_sound_time = time.monotonic()
                     self._received[ch] += len(samples)
                     if not self._nonzero[ch] and np.any(samples):

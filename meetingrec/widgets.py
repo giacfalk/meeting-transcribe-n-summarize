@@ -13,6 +13,31 @@ _TEXT_MAIN = "#cdd6f4"
 _TEXT_SUB = "#a6adc8"
 
 
+class LevelMeter(tk.Canvas):
+    """Two thin horizontal level bars (mic + system) so you can see audio is arriving."""
+
+    _FULL = 0.15   # the RMS level that fills a bar
+
+    def __init__(self, parent, labels=("Mic", "Sys"), width=200, bg=_BG):
+        super().__init__(parent, width=width, height=15 * len(labels) + 3, bg=bg,
+                         highlightthickness=0, bd=0)
+        self._bars = []
+        colors = ("#a6e3a1", "#89b4fa")   # green mic, blue system
+        x0, x1 = 30, width - 2
+        for i, label in enumerate(labels):
+            y = 4 + i * 15
+            self.create_text(2, y + 4, text=label, anchor="w", fill=_TEXT_SUB,
+                             font=("Segoe UI", 7, "bold"))
+            self.create_rectangle(x0, y, x1, y + 8, fill=_SURFACE, width=0)
+            fill = self.create_rectangle(x0, y, x0, y + 8, fill=colors[i % len(colors)], width=0)
+            self._bars.append((fill, x0, x1, y, y + 8))
+
+    def set_levels(self, *levels):
+        for (fill, x0, x1, y0, y1), level in zip(self._bars, levels, strict=False):
+            frac = min(1.0, max(0.0, level / self._FULL))
+            self.coords(fill, x0, y0, x0 + (x1 - x0) * frac, y1)
+
+
 def make_select(parent, var, values, command=None, font=("Segoe UI", 10)):
     """A dark read-only dropdown (a value box + a menu), matching the Settings dialog.
 

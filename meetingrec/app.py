@@ -25,7 +25,7 @@ from .transcribe import (
     transcribe_recording,
 )
 from .welcome import WelcomeDialog
-from .widgets import make_scrolled_text, make_select
+from .widgets import LevelMeter, make_scrolled_text, make_select
 
 # -- Path resolution (works both in dev and when frozen by PyInstaller) --
 # PyInstaller 6 puts bundled data files in _internal/ (sys._MEIPASS), not next to the .exe.
@@ -151,7 +151,7 @@ class App:
         self._pending_lock = threading.Lock()
         self._power_timer = None
         self._last_on_power = osutil.on_external_power()
-        self._pulse_id = self._spin_id = None
+        self._pulse_id = self._spin_id = self._meter_id = None
         self._spin_i = 0
         self._activity = ""
         self._last_output = None
@@ -241,7 +241,9 @@ class App:
                  bg=BG, fg=TEXT_MAIN).pack(pady=(14, 8))
         self._btn = make_button(col, t("app.btn.start"), self._toggle, BTN_START, BG,
                                 (SANS, 13, "bold"), width=20, height=2)
-        self._btn.pack(pady=(0, 16))
+        self._btn.pack(pady=(0, 12))
+        self._meter = LevelMeter(col, width=LEFT_W - 52, bg=BG)
+        self._meter.pack(fill=tk.X, padx=6, pady=(0, 14))
 
         controls = tk.Frame(col, bg=BG)
         controls.pack(fill=tk.X)
@@ -698,6 +700,7 @@ class App:
             if s["live_mode"] == "auto-notes":
                 self._schedule_live_notes()
         self._tick()
+        self._meter_tick()
 
     def _stop(self):
         """Stop recording and hand the file off for background transcription.
@@ -1258,6 +1261,15 @@ class App:
         self._queue_var.set(f"{self._activity or t('app.activity.processing')}"
                             f"{'.' * self._spin_i}")
         self._spin_id = self.root.after(400, self._spin)
+
+    def _meter_tick(self):
+        if not self._recording or self._recorder is None:
+            self._meter.set_levels(0.0, 0.0)
+            self._meter_id = None
+            return
+        self._meter.set_levels(getattr(self._recorder, "mic_level", 0.0),
+                               getattr(self._recorder, "system_level", 0.0))
+        self._meter_id = self.root.after(120, self._meter_tick)
 
     def _refresh_status(self):
         """Update the queue label and the 'pending' button count (main thread)."""
