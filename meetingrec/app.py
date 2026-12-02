@@ -55,6 +55,7 @@ FONT_LOG     = (MONO, 9)
 TITLE        = "Meeting Recorder"
 LEFT_W       = 400   # width of the controls column in the landscape (live) layout
 _CATCHUP_MIN_SECONDS = 5   # don't bother catching up on less than this much already recorded
+_POWER_POLL_MS = 300_000   # check the AC/battery state every 5 minutes (catch up on plug-in)
 
 # The live_mode options (main-window dropdown). The mode ids are stable; the label
 # and hint shown for each are translated (see i18n keys app.live.label/.hint.*).
@@ -147,6 +148,8 @@ class App:
         self._job_queue: queue.Queue = queue.Queue()
         self._pending: set = set()           # paths queued or in progress
         self._pending_lock = threading.Lock()
+        self._power_timer = None
+        self._last_on_power = osutil.on_external_power()
 
         self._build()
         self._log(f"Meeting Recorder v{__version__}")
@@ -175,6 +178,8 @@ class App:
         # Pick up edits to settings.json when the user comes back to the window.
         self.root.bind("<FocusIn>", lambda _e: self._reload_settings())
         self.root.bind("<Unmap>", self._on_unmap)
+
+        self._schedule_power_watch()         # catch up on held recordings when plugged in
 
         if first_run:   # one-time setup wizard the first time the app runs
             self.root.after(250, self._show_welcome)
@@ -728,6 +733,28 @@ class App:
         if mode == "manual":
             return False
         return osutil.on_external_power()
+
+    def _schedule_power_watch(self):
+        if self._power_timer:
+            self.root.after_cancel(self._power_timer)
+        self._power_timer = self.root.after(_POWER_POLL_MS, self._check_power)
+
+    def _check_power(self):
+        """Every few minutes: if the charger just went in, process anything that was held
+        back while on battery (only matters in the default 'plugged-in' mode)."""
+        on_power = osutil.on_external_power()
+        if on_power and not self._last_on_power:
+            self._catch_up_on_power()
+        self._last_on_power = on_power
+        self._schedule_power_watch()
+
+    def _catch_up_on_power(self):
+        if self.settings.get("auto_process", "plugged-in") != "plugged-in":
+            return
+        added = sum(1 for job in self._pending_files() if self._enqueue(job))
+        if added:
+            self._log(f"Plugged in - processing {added} held recording(s).")
+            self._refresh_status()
 
     def _finalize(self, recorder: DualChannelRecorder, wav: Path, live=None):
         """Stop the audio streams, close the .wav and queue it (worker thread)."""

@@ -188,3 +188,29 @@ def test_auto_process_follows_setting_and_power(app, monkeypatch):
     assert app._should_auto_process() is True                # on AC: process
     monkeypatch.setattr("meetingrec.osutil.on_external_power", lambda: False)
     assert app._should_auto_process() is False               # on battery: hold for manual
+
+
+def test_power_watch_catches_up_only_on_the_plug_in_transition(app, monkeypatch):
+    calls = []
+    monkeypatch.setattr(app, "_catch_up_on_power", lambda: calls.append(1))
+    app._last_on_power = False
+    monkeypatch.setattr("meetingrec.osutil.on_external_power", lambda: True)
+    app._check_power()                           # battery -> AC: catch up once
+    assert calls == [1] and app._last_on_power is True
+    app._check_power()                           # still on AC: no repeat
+    assert calls == [1]
+    monkeypatch.setattr("meetingrec.osutil.on_external_power", lambda: False)
+    app._check_power()                           # unplugged: nothing
+    assert calls == [1] and app._last_on_power is False
+
+
+def test_catch_up_processes_backlog_only_in_plugged_in_mode(app, monkeypatch):
+    held, enqueued = object(), []
+    monkeypatch.setattr(app, "_pending_files", lambda: [held])
+    monkeypatch.setattr(app, "_enqueue", lambda p: enqueued.append(p) or True)
+    app.settings = {**app.settings, "auto_process": "manual"}
+    app._catch_up_on_power()
+    assert enqueued == []                         # manual: never auto-process on plug-in
+    app.settings = {**app.settings, "auto_process": "plugged-in"}
+    app._catch_up_on_power()
+    assert enqueued == [held]                     # plugged-in: process the backlog

@@ -5,9 +5,10 @@
 ### New
 - **Auto-process only on AC power.** When a recording stops, Meeting Recorder now
   transcribes and summarizes automatically only while you're plugged in; on battery it
-  keeps the recording and waits, so it doesn't drain a laptop (click *Process pending*
-  when you like). Change it under *Settings → Behavior → Auto-process on stop*
-  (`auto_process`: `plugged-in` by default, or `always` / `manual`).
+  keeps the recording and waits, so it doesn't drain a laptop. It also notices when you
+  plug the charger back in (checked every few minutes) and processes anything it held,
+  so the backlog clears itself. Change it under *Settings → Behavior → Auto-process on
+  stop* (`auto_process`: `plugged-in` by default, or `always` / `manual`).
 
 ## 1.5.0
 
