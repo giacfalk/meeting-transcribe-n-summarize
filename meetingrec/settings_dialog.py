@@ -61,6 +61,7 @@ class SettingsDialog(tk.Toplevel):
         self._canvas = tk.Canvas(content, bg=BG, highlightthickness=0, bd=0)
         vbar = tk.Scrollbar(content, orient="vertical", command=self._canvas.yview)
         self._canvas.configure(yscrollcommand=vbar.set)
+        osutil.dark_scrollbar(vbar, trough=BG)
         vbar.pack(side="right", fill="y", padx=(0, 6))
         self._canvas.pack(side="left", fill="both", expand=True, padx=(0, 6))
         inner = tk.Frame(self._canvas, bg=BG)
@@ -110,12 +111,12 @@ class SettingsDialog(tk.Toplevel):
         self._canvas.configure(width=widest, height=min(tallest, max(300, cap)))
         self._show_tab("transcription")
         self.update_idletasks()
-        osutil.set_dark_titlebar(self)
         h, x = self.winfo_reqheight(), master.winfo_rootx() + 30
         y = max(20, min(master.winfo_rooty() + 24, self.winfo_screenheight() - h - 60))
         self.geometry(f"+{x}+{y}")
         self.resizable(False, True)   # fixed width; drag it taller if you like
-        self.deiconify()              # now show it, with the dark title bar already applied
+        self.deiconify()                 # show it (mapped), then darken the title bar + repaint
+        osutil.set_dark_titlebar(self)
         self.grab_set()
 
     # ---- tab switching --------------------------------------------------

@@ -80,6 +80,21 @@ def set_dark_titlebar(window) -> None:
             if ctypes.windll.dwmapi.DwmSetWindowAttribute(
                     hwnd, attribute, ctypes.byref(value), ctypes.sizeof(value)) == 0:
                 break
+        # Force the non-client area (title bar) to repaint with the new attribute --
+        # needed for a window that is already on screen, e.g. a dialog opened after start-up.
+        swp = 0x0001 | 0x0002 | 0x0004 | 0x0020   # NOSIZE | NOMOVE | NOZORDER | FRAMECHANGED
+        ctypes.windll.user32.SetWindowPos(hwnd, 0, 0, 0, 0, 0, swp)
+    except Exception:
+        pass
+
+
+def dark_scrollbar(scrollbar, trough: str = "#181825") -> None:
+    """Recolour a classic Tk Scrollbar to fit the dark theme (it is Tk-drawn, so this
+    works where the default looks light/native). No-op if the options aren't supported."""
+    try:
+        scrollbar.config(troughcolor=trough, bg="#45475a", activebackground="#585b70",
+                         relief="flat", bd=0, highlightthickness=0, elementborderwidth=0,
+                         width=12)
     except Exception:
         pass
 

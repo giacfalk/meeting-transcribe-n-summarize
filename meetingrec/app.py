@@ -321,6 +321,7 @@ class App:
             padx=12, pady=10, spacing1=1, spacing3=3)
         self._live_text.pack(fill=tk.BOTH, expand=True, pady=(4, 12))
         self._live_text.tag_configure("placeholder", foreground=TEXT_DIM)
+        osutil.dark_scrollbar(self._live_text.vbar, trough=BG_PANEL)
 
         self._notes_frame = tk.Frame(pad, bg=BG)
         nhdr = tk.Frame(self._notes_frame, bg=BG)
@@ -335,6 +336,7 @@ class App:
             self._notes_frame, font=(SANS, 11), bg=BG_PANEL, fg=TEXT_MAIN, relief=tk.FLAT,
             wrap="word", height=8, state=tk.DISABLED, padx=12, pady=10, spacing1=1, spacing3=4)
         self._live_notes.pack(fill=tk.BOTH, expand=True, pady=(4, 0))
+        osutil.dark_scrollbar(self._live_notes.vbar, trough=BG_PANEL)
         self._configure_notes_tags()
 
     def _small_button(self, parent, text, command):
