@@ -9,6 +9,19 @@
   plug the charger back in (checked every few minutes) and processes anything it held,
   so the backlog clears itself. Change it under *Settings → Behavior → Auto-process on
   stop* (`auto_process`: `plugged-in` by default, or `always` / `manual`).
+- **Live audio level meter.** A mic + system level bar under the record button shows audio
+  is actually arriving while you record, so a muted mic is obvious at a glance.
+- **Limit auto-detect to a language pool.** When *Language* is *Auto-detect*, you can list a
+  few languages (e.g. `en, it`) and detection only picks among those (`language_pool`).
+- **Open last summary.** One button opens the most recent summary (or transcript) you made.
+- **The window remembers its size and position** between launches.
+
+### Changed
+- **Interface polish.** A coloured status chip (green *Ready*, pulsing red *Recording*),
+  an animated *Transcribing…/Summarizing…* indicator, the Model/Live dropdowns rebuilt in
+  the app's dark style, and dark scrollbars and a dark Settings title bar (the native ones
+  stayed light). The Settings window is shorter, scrolls instead of running off-screen, and
+  the Live options moved into their own tab.
 
 ## 1.5.0
 

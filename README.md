@@ -219,6 +219,7 @@ the file.
 | `whisper_model` | `"base"` | Whisper model (any [faster-whisper model name](https://github.com/SYSTRAN/faster-whisper) works) |
 | `device` | `"cpu"` | `"cpu"`, or `"auto"` / `"cuda"` to use an NVIDIA GPU (needs CUDA 12 + cuDNN 9; falls back to the CPU) |
 | `language` | `""` | `""` = auto-detect, or a language code such as `"en"`, `"it"`, `"de"` |
+| `language_pool` | `[]` | When auto-detecting, only pick among these codes, e.g. `["en", "it"]`. `[]` = any language. |
 | `live_mode` | `"off"` | Live draft while recording: `"off"`, `"transcript"`, `"transcript+notes"` or `"auto-notes"` |
 | `live_model` | `"base"` | Whisper model for the live draft (a small, fast one is best) |
 | `live_interval` | `15` | Seconds between live transcript updates |
