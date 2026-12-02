@@ -8,7 +8,7 @@ import threading
 import tkinter as tk
 from datetime import datetime
 from pathlib import Path
-from tkinter import messagebox, scrolledtext, ttk
+from tkinter import messagebox, ttk
 
 from . import __version__, config, files, i18n, meetings, osutil, summarize, tray
 from .audio import DualChannelRecorder, device_names, repair_wav, soundcard_available
@@ -25,6 +25,7 @@ from .transcribe import (
     transcribe_recording,
 )
 from .welcome import WelcomeDialog
+from .widgets import make_scrolled_text
 
 # -- Path resolution (works both in dev and when frozen by PyInstaller) --
 # PyInstaller 6 puts bundled data files in _internal/ (sys._MEIPASS), not next to the .exe.
@@ -135,8 +136,8 @@ class App:
         self._live: LiveTranscriber | None = None
         self._live_frame: tk.Frame | None = None
         self._notes_frame: tk.Frame | None = None
-        self._live_text: scrolledtext.ScrolledText | None = None
-        self._live_notes: scrolledtext.ScrolledText | None = None
+        self._live_text: tk.Text | None = None
+        self._live_notes: tk.Text | None = None
         self._live_notes_btn = None
         self._live_notes_running = False
         self._live_notes_timer = None
@@ -315,13 +316,12 @@ class App:
         pad.pack(fill=tk.BOTH, expand=True, padx=(6, 16), pady=14)
         tk.Label(pad, text=t("app.section.live_transcript"), font=FONT_SECTION,
                  bg=BG, fg=TEXT_MAIN).pack(anchor="w")
-        self._live_text = scrolledtext.ScrolledText(
+        live_frame, self._live_text = make_scrolled_text(
             pad, font=(SANS, 11), bg=BG_PANEL, fg=TEXT_MAIN, insertbackground=TEXT_MAIN,
             relief=tk.FLAT, wrap="word", height=8, state=tk.DISABLED,
             padx=12, pady=10, spacing1=1, spacing3=3)
-        self._live_text.pack(fill=tk.BOTH, expand=True, pady=(4, 12))
+        live_frame.pack(fill=tk.BOTH, expand=True, pady=(4, 12))
         self._live_text.tag_configure("placeholder", foreground=TEXT_DIM)
-        osutil.dark_scrollbar(self._live_text.vbar, trough=BG_PANEL)
 
         self._notes_frame = tk.Frame(pad, bg=BG)
         nhdr = tk.Frame(self._notes_frame, bg=BG)
@@ -332,11 +332,10 @@ class App:
                                            SURFACE, TEXT_MAIN, (SANS, 9),
                                            active_bg=SURFACE_HI, padx=10, pady=3)
         self._live_notes_btn.pack(side=tk.RIGHT)
-        self._live_notes = scrolledtext.ScrolledText(
+        notes_frame, self._live_notes = make_scrolled_text(
             self._notes_frame, font=(SANS, 11), bg=BG_PANEL, fg=TEXT_MAIN, relief=tk.FLAT,
             wrap="word", height=8, state=tk.DISABLED, padx=12, pady=10, spacing1=1, spacing3=4)
-        self._live_notes.pack(fill=tk.BOTH, expand=True, pady=(4, 0))
-        osutil.dark_scrollbar(self._live_notes.vbar, trough=BG_PANEL)
+        notes_frame.pack(fill=tk.BOTH, expand=True, pady=(4, 0))
         self._configure_notes_tags()
 
     def _small_button(self, parent, text, command):

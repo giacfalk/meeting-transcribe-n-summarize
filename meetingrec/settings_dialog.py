@@ -11,6 +11,7 @@ from tkinter import filedialog
 from . import config, i18n, meetings, osutil, summarize, tray
 from .hotkey import parse_hotkey
 from .i18n import t
+from .widgets import DarkScrollbar
 
 SANS = osutil.FONTS[0]
 BG = "#1e1e2e"
@@ -59,9 +60,8 @@ class SettingsDialog(tk.Toplevel):
         content = tk.Frame(self, bg=BG)
         content.pack(fill="both", expand=True, padx=(16, 0), pady=(12, 0))
         self._canvas = tk.Canvas(content, bg=BG, highlightthickness=0, bd=0)
-        vbar = tk.Scrollbar(content, orient="vertical", command=self._canvas.yview)
+        vbar = DarkScrollbar(content, command=self._canvas.yview, trough=BG)
         self._canvas.configure(yscrollcommand=vbar.set)
-        osutil.dark_scrollbar(vbar, trough=BG)
         vbar.pack(side="right", fill="y", padx=(0, 6))
         self._canvas.pack(side="left", fill="both", expand=True, padx=(0, 6))
         inner = tk.Frame(self._canvas, bg=BG)

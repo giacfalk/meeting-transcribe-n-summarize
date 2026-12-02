@@ -1,0 +1,60 @@
+"""Small custom widgets for things the native Tk ones can't theme (dark) on Windows."""
+
+import tkinter as tk
+
+_TROUGH = "#181825"
+_THUMB = "#45475a"
+_THUMB_HOVER = "#585b70"
+
+
+class DarkScrollbar(tk.Canvas):
+    """A thin, flat, dark vertical scrollbar.
+
+    A drop-in for tk.Scrollbar -- it has set(lo, hi) and takes a `command` (the scrolled
+    widget's yview) -- used where the classic Tk scrollbar stays light/native on Windows.
+    """
+
+    def __init__(self, parent, command, width=10, trough=_TROUGH):
+        super().__init__(parent, width=width, bg=trough, highlightthickness=0, bd=0, takefocus=0)
+        self._command = command
+        self._lo, self._hi = 0.0, 1.0
+        self._thumb = self.create_rectangle(0, 0, 0, 0, fill=_THUMB, width=0)
+        self.bind("<Configure>", lambda _e: self._redraw())
+        self.bind("<Button-1>", self._jump)
+        self.bind("<B1-Motion>", self._jump)
+        self.bind("<Enter>", lambda _e: self.itemconfig(self._thumb, fill=_THUMB_HOVER))
+        self.bind("<Leave>", lambda _e: self.itemconfig(self._thumb, fill=_THUMB))
+        self.bind("<MouseWheel>", lambda e: self._command("scroll", int(-e.delta / 120), "units"))
+
+    def set(self, lo, hi):               # called by the scrolled widget via yscrollcommand
+        self._lo, self._hi = float(lo), float(hi)
+        self._redraw()
+
+    def _redraw(self):
+        if self._lo <= 0.0 and self._hi >= 1.0:   # everything fits: no thumb
+            self.coords(self._thumb, 0, 0, 0, 0)
+            return
+        h, w = self.winfo_height(), self.winfo_width()
+        y0, y1 = self._lo * h, self._hi * h
+        if y1 - y0 < 24:                           # keep the thumb grabbable
+            mid = (y0 + y1) / 2
+            y0, y1 = mid - 12, mid + 12
+        self.coords(self._thumb, 2, y0 + 1, w - 2, y1 - 1)
+
+    def _jump(self, event):
+        h = max(1, self.winfo_height())
+        span = self._hi - self._lo
+        self._command("moveto", min(max(event.y / h - span / 2, 0.0), max(0.0, 1.0 - span)))
+
+
+def make_scrolled_text(parent, **opts):
+    """A tk.Text paired with a DarkScrollbar inside a frame. Returns (frame, text): pack or
+    grid the frame and use the text like a normal Text widget."""
+    bg = opts.get("bg", _TROUGH)
+    frame = tk.Frame(parent, bg=bg)
+    text = tk.Text(frame, **opts)
+    bar = DarkScrollbar(frame, command=text.yview, trough=bg)
+    text.configure(yscrollcommand=bar.set)
+    bar.pack(side="right", fill="y")
+    text.pack(side="left", fill="both", expand=True)
+    return frame, text

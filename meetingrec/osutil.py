@@ -88,17 +88,6 @@ def set_dark_titlebar(window) -> None:
         pass
 
 
-def dark_scrollbar(scrollbar, trough: str = "#181825") -> None:
-    """Recolour a classic Tk Scrollbar to fit the dark theme (it is Tk-drawn, so this
-    works where the default looks light/native). No-op if the options aren't supported."""
-    try:
-        scrollbar.config(troughcolor=trough, bg="#45475a", activebackground="#585b70",
-                         relief="flat", bd=0, highlightthickness=0, elementborderwidth=0,
-                         width=12)
-    except Exception:
-        pass
-
-
 def set_rounded_corners(window, small: bool = False) -> None:
     """Give a window rounded corners on Windows 11. No-op elsewhere (older Windows
     just keeps square corners). Works for borderless (overrideredirect) windows too."""
