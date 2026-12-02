@@ -5,6 +5,43 @@ import tkinter as tk
 _TROUGH = "#181825"
 _THUMB = "#45475a"
 _THUMB_HOVER = "#585b70"
+_BG = "#1e1e2e"
+_SURFACE = "#313244"
+_SURFACE_HI = "#45475a"
+_ACCENT = "#89b4fa"
+_TEXT_MAIN = "#cdd6f4"
+_TEXT_SUB = "#a6adc8"
+
+
+def make_select(parent, var, values, command=None, font=("Segoe UI", 10)):
+    """A dark read-only dropdown (a value box + a menu), matching the Settings dialog.
+
+    Returns the box frame; it carries a .rebuild(values) to refresh the options.
+    """
+    box = tk.Frame(parent, bg=_SURFACE)
+    lbl = tk.Label(box, textvariable=var, bg=_SURFACE, fg=_TEXT_MAIN, font=font, anchor="w")
+    lbl.pack(side="left", fill="x", expand=True, padx=(10, 0), pady=5)
+    mb = tk.Menubutton(box, text="▾", bg=_SURFACE, fg=_TEXT_SUB, activebackground=_SURFACE,
+                       activeforeground=_ACCENT, relief="flat", bd=0, cursor="hand2", font=font,
+                       padx=10)
+    menu = tk.Menu(mb, tearoff=0, bg=_SURFACE_HI, fg=_TEXT_MAIN, activebackground=_ACCENT,
+                   activeforeground=_BG, bd=0, font=font)
+
+    def rebuild(vals):
+        menu.delete(0, "end")
+        for value in vals:
+            menu.add_command(label=value,
+                             command=lambda v=value: (var.set(v), command and command()))
+    rebuild(values)
+    mb["menu"] = menu
+    mb.pack(side="right", fill="y")
+
+    def popup(_e=None):
+        menu.tk_popup(box.winfo_rootx(), box.winfo_rooty() + box.winfo_height())
+    box.bind("<Button-1>", popup)
+    lbl.bind("<Button-1>", popup)
+    box.rebuild = rebuild
+    return box
 
 
 class DarkScrollbar(tk.Canvas):

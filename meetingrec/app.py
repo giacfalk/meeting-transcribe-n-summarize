@@ -25,7 +25,7 @@ from .transcribe import (
     transcribe_recording,
 )
 from .welcome import WelcomeDialog
-from .widgets import make_scrolled_text
+from .widgets import make_scrolled_text, make_select
 
 # -- Path resolution (works both in dev and when frozen by PyInstaller) --
 # PyInstaller 6 puts bundled data files in _internal/ (sys._MEIPASS), not next to the .exe.
@@ -249,18 +249,15 @@ class App:
         tk.Label(controls, text=t("app.label.model"), font=FONT_BODY, bg=BG,
                  fg=TEXT_SUB).grid(row=0, column=0, sticky="w", padx=(0, 10), pady=3)
         self._model_var = tk.StringVar(value=self.settings["whisper_model"])
-        self._model_box = ttk.Combobox(controls, textvariable=self._model_var, state="readonly",
-                                       font=FONT_BODY)
-        self._set_model_choices()
+        self._model_box = make_select(controls, self._model_var, self._model_choices(),
+                                      self._on_model_changed, font=FONT_BODY)
         self._model_box.grid(row=0, column=1, sticky="ew", pady=3)
-        self._model_box.bind("<<ComboboxSelected>>", self._on_model_changed)
         tk.Label(controls, text=t("app.label.live"), font=FONT_BODY, bg=BG,
                  fg=TEXT_SUB).grid(row=1, column=0, sticky="w", padx=(0, 10), pady=3)
         self._live_var = tk.StringVar(value=live_label(self.settings["live_mode"]))
-        self._live_box = ttk.Combobox(controls, textvariable=self._live_var, state="readonly",
-                                      font=FONT_BODY, values=live_labels())
+        self._live_box = make_select(controls, self._live_var, live_labels(),
+                                     self._on_live_mode_changed, font=FONT_BODY)
         self._live_box.grid(row=1, column=1, sticky="ew", pady=3)
-        self._live_box.bind("<<ComboboxSelected>>", self._on_live_mode_changed)
 
         # The live-mode hint sits just under the controls; it is hidden for "off"
         # (which has no hint) so that space goes to the activity area below.
@@ -396,11 +393,14 @@ class App:
                   foreground=[("selected", ACCENT), ("active", TEXT_SUB)])
         style.configure("TSeparator", background=SURFACE)
 
-    def _set_model_choices(self):
+    def _model_choices(self):
         choices = list(config.WHISPER_MODELS)
         if self.settings["whisper_model"] not in choices:
             choices.append(self.settings["whisper_model"])   # custom name from settings.json
-        self._model_box.config(values=choices)
+        return choices
+
+    def _set_model_choices(self):
+        self._model_box.rebuild(self._model_choices())
 
     def _saving_to_text(self) -> str:
         return t("app.saving_to", path=self._output_dir())
