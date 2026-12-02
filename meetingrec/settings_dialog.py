@@ -23,7 +23,7 @@ RED = "#f38ba8"
 # Transcription (Whisper) language codes offered besides "auto"; not the app's own UI language.
 _WHISPER_LANGS = ["en", "it", "de", "fr", "es", "pt", "nl", "pl", "sv", "da", "no", "fi",
                   "cs", "ro", "hu", "el", "tr", "ru", "uk", "ar", "he", "hi", "zh", "ja", "ko"]
-_TABS = ("transcription", "audio", "summaries", "behavior")
+_TABS = ("transcription", "live", "audio", "summaries", "behavior")
 
 
 def _default_list_devices():
@@ -85,6 +85,7 @@ class SettingsDialog(tk.Toplevel):
         inner.columnconfigure(0, weight=1)
 
         self._build_transcription(self._pages["transcription"])
+        self._build_live(self._pages["live"])
         self._build_audio(self._pages["audio"])
         self._build_summaries(self._pages["summaries"])
         self._build_behavior(self._pages["behavior"])
@@ -283,7 +284,7 @@ class SettingsDialog(tk.Toplevel):
         self._row(f, t("settings.transcription.others_label"), e2)
         self.v_srt = self._check(f, t("settings.transcription.srt"), "write_srt")
 
-        self._separator(f)
+    def _build_live(self, f):
         self.v_live_mode = tk.StringVar(value=self._s["live_mode"])
         self._row(f, t("settings.transcription.live_mode"),
                   self._combo(f, self.v_live_mode, config.LIVE_MODES, editable=False),

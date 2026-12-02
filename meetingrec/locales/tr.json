@@ -45,6 +45,7 @@
   "settings.tab.transcription": "Transkripsiyon",
   "settings.tab.audio": "Ses",
   "settings.tab.summaries": "Özetler",
+  "settings.tab.live": "Canlı",
   "settings.tab.behavior": "Davranış",
   "settings.edit_json": "settings.json dosyasını düzenle...",
   "settings.transcription.auto": "Otomatik algıla",

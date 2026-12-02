@@ -45,6 +45,7 @@
   "settings.tab.transcription": "ट्रांसक्रिप्शन",
   "settings.tab.audio": "ऑडियो",
   "settings.tab.summaries": "सारांश",
+  "settings.tab.live": "लाइव",
   "settings.tab.behavior": "व्यवहार",
   "settings.edit_json": "settings.json संपादित करें...",
   "settings.transcription.auto": "स्वतः पहचानें",

@@ -45,6 +45,7 @@
   "settings.tab.transcription": "Транскрипція",
   "settings.tab.audio": "Аудіо",
   "settings.tab.summaries": "Підсумки",
+  "settings.tab.live": "Наживо",
   "settings.tab.behavior": "Поведінка",
   "settings.edit_json": "Редагувати settings.json...",
   "settings.transcription.auto": "Автовизначення",

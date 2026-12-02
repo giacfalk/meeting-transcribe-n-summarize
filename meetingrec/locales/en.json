@@ -47,6 +47,7 @@
   "settings.tab.transcription": "Transcription",
   "settings.tab.audio": "Audio",
   "settings.tab.summaries": "Summaries",
+  "settings.tab.live": "Live",
   "settings.tab.behavior": "Behavior",
   "settings.edit_json": "Edit settings.json...",
 

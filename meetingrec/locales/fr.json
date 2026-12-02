@@ -45,6 +45,7 @@
   "settings.tab.transcription": "Transcription",
   "settings.tab.audio": "Audio",
   "settings.tab.summaries": "Résumés",
+  "settings.tab.live": "En direct",
   "settings.tab.behavior": "Comportement",
   "settings.edit_json": "Modifier settings.json...",
   "settings.transcription.auto": "Détection automatique",

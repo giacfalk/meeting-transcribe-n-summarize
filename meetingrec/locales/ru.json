@@ -45,6 +45,7 @@
   "settings.tab.transcription": "Расшифровка",
   "settings.tab.audio": "Аудио",
   "settings.tab.summaries": "Сводки",
+  "settings.tab.live": "В реальном времени",
   "settings.tab.behavior": "Поведение",
   "settings.edit_json": "Изменить settings.json...",
   "settings.transcription.auto": "Автоопределение",

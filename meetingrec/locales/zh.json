@@ -45,6 +45,7 @@
   "settings.tab.transcription": "转录",
   "settings.tab.audio": "音频",
   "settings.tab.summaries": "摘要",
+  "settings.tab.live": "实时",
   "settings.tab.behavior": "行为",
   "settings.edit_json": "编辑 settings.json...",
   "settings.transcription.auto": "自动检测",
