@@ -51,13 +51,22 @@ class SettingsDialog(tk.Toplevel):
         self.transient(master)
         self.resizable(False, False)
 
-        # ---- tab bar + stacked tab pages --------------------------------
+        # ---- tab bar + a scrollable area holding the stacked tab pages ---
         tabbar = tk.Frame(self, bg=BG)
         tabbar.pack(fill="x", padx=16, pady=(14, 0))
+
         content = tk.Frame(self, bg=BG)
-        content.pack(fill="both", expand=True, padx=16, pady=(12, 0))
-        content.rowconfigure(0, weight=1)
-        content.columnconfigure(0, weight=1)
+        content.pack(fill="both", expand=True, padx=(16, 0), pady=(12, 0))
+        self._canvas = tk.Canvas(content, bg=BG, highlightthickness=0, bd=0)
+        vbar = tk.Scrollbar(content, orient="vertical", command=self._canvas.yview)
+        self._canvas.configure(yscrollcommand=vbar.set)
+        vbar.pack(side="right", fill="y", padx=(0, 6))
+        self._canvas.pack(side="left", fill="both", expand=True, padx=(0, 6))
+        inner = tk.Frame(self._canvas, bg=BG)
+        self._canvas_window = self._canvas.create_window((0, 0), window=inner, anchor="nw")
+        self._canvas.bind("<Configure>",
+                          lambda e: self._canvas.itemconfigure(self._canvas_window, width=e.width))
+
         self._tab_btns, self._pages = {}, {}
         for key in _TABS:
             b = tk.Label(tabbar, text=t(f"settings.tab.{key}"), font=(SANS, 10, "bold"),
@@ -65,17 +74,18 @@ class SettingsDialog(tk.Toplevel):
             b.pack(side="left", padx=(0, 2))
             b.bind("<Button-1>", lambda _e, k=key: self._show_tab(k))
             self._tab_btns[key] = b
-            page = tk.Frame(content, bg=BG)
+            page = tk.Frame(inner, bg=BG)
             page.grid(row=0, column=0, sticky="nsew")
             page.columnconfigure(0, minsize=150)
             page.columnconfigure(1, weight=1, minsize=330)
             self._pages[key] = page
+        inner.rowconfigure(0, weight=1)
+        inner.columnconfigure(0, weight=1)
 
         self._build_transcription(self._pages["transcription"])
         self._build_audio(self._pages["audio"])
         self._build_summaries(self._pages["summaries"])
         self._build_behavior(self._pages["behavior"])
-        self._show_tab("transcription")
 
         # ---- bottom bar -------------------------------------------------
         tk.Label(self, textvariable=self._error, bg=BG, fg=RED, font=(SANS, 9),
@@ -87,10 +97,23 @@ class SettingsDialog(tk.Toplevel):
         self._button(bar, t("common.cancel"), self.destroy, "surface").pack(side="right",
                                                                             padx=(0, 8))
         self.bind("<Escape>", lambda _e: self.destroy())
+        self.bind("<MouseWheel>", self._on_mousewheel)
 
+        # Cap the scrolling page area to the screen so the buttons below stay reachable
+        # even on a short display; the tallest tab (Transcription) then scrolls instead of
+        # pushing the window off the bottom of the screen.
+        self.update_idletasks()
+        widest = max(self._pages[k].winfo_reqwidth() for k in _TABS)
+        tallest = max(self._pages[k].winfo_reqheight() for k in _TABS)
+        self._canvas.configure(width=widest,
+                               height=min(tallest, max(320, self.winfo_screenheight() - 240)))
+        self._show_tab("transcription")
         self.update_idletasks()
         osutil.set_dark_titlebar(self)
-        self.geometry(f"+{master.winfo_rootx() + 30}+{master.winfo_rooty() + 24}")
+        h, x = self.winfo_reqheight(), master.winfo_rootx() + 30
+        y = max(20, min(master.winfo_rooty() + 24, self.winfo_screenheight() - h - 60))
+        self.geometry(f"+{x}+{y}")
+        self.resizable(False, True)   # fixed width; drag it taller if you like
         self.grab_set()
 
     # ---- tab switching --------------------------------------------------
@@ -98,7 +121,15 @@ class SettingsDialog(tk.Toplevel):
         for k, b in self._tab_btns.items():
             on = k == key
             b.config(fg=ACCENT if on else TEXT_DIM, bg=SURFACE if on else BG)
-        self._pages[key].tkraise()
+        page = self._pages[key]
+        page.tkraise()
+        page.update_idletasks()
+        self._canvas.configure(scrollregion=(0, 0, page.winfo_reqwidth(),
+                                             page.winfo_reqheight()))
+        self._canvas.yview_moveto(0)
+
+    def _on_mousewheel(self, event):
+        self._canvas.yview_scroll(int(-event.delta / 120), "units")
 
     # ---- styled widgets (each created as a child of `parent`) -----------
     def _button(self, parent, text, command, kind="surface"):
