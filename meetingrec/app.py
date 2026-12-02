@@ -157,6 +157,12 @@ class App:
         self._last_output = None
 
         self._build()
+        saved = self.settings.get("window_geometry", "")
+        if saved:
+            try:
+                self.root.geometry(saved)        # restore the last size/position
+            except tk.TclError:
+                pass
         self._log(f"Meeting Recorder v{__version__}")
         audio_ok = soundcard_available()
         self._log(f"Started on {platform.platform()}, Python {platform.python_version()}; "
@@ -1377,6 +1383,10 @@ class App:
             if closer is not None:
                 closer.stop()
         self._close_prompt()
+        try:
+            config.update_setting("window_geometry", self.root.geometry())   # remember size/pos
+        except OSError:
+            pass
         self.root.destroy()
 
 

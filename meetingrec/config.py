@@ -64,6 +64,7 @@ DEFAULTS: dict = {
     "anthropic_api_key": "",        # prefer the ANTHROPIC_API_KEY environment variable
     "openai_api_key": "",           # prefer the OPENAI_API_KEY environment variable
     "ollama_url": "http://localhost:11434",
+    "window_geometry": "",          # last main-window size/position, remembered across launches
 }
 
 _CHOICES = {"device": DEVICES, "summary_backend": SUMMARY_BACKENDS, "live_mode": LIVE_MODES,
