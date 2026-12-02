@@ -299,15 +299,13 @@ class App:
                  anchor="w", wraplength=LEFT_W - 44, justify="left").pack(
                      side=tk.BOTTOM, fill=tk.X, pady=(6, 12))
 
-        # A friendly recent-activity card (newest message on top and brightest) instead of
-        # a scrolling console. It expands to fill the room between the buttons and the
-        # "saving to" line, so long messages are not cut off. The full log still goes to the file.
-        self._log_lines: list[str] = []
-        panel = tk.Frame(col, bg=BG_PANEL)
-        panel.pack(fill=tk.BOTH, expand=True, pady=(2, 0))
-        self._log_inner = tk.Frame(panel, bg=BG_PANEL)
-        self._log_inner.pack(side=tk.TOP, fill=tk.X, anchor="n", padx=12, pady=10)
-        self._render_log()
+        # A scrollable activity log, dark with the dark scrollbar (not the old light console).
+        # Newest line at the bottom; the full timestamped history also goes to the file.
+        log_frame, self._log_box = make_scrolled_text(
+            col, font=(SANS, 8), bg=BG_PANEL, fg=TEXT_SUB, insertbackground=TEXT_MAIN,
+            relief=tk.FLAT, wrap="word", state=tk.DISABLED, padx=10, pady=8,
+            spacing1=1, spacing3=2, height=6)
+        log_frame.pack(fill=tk.BOTH, expand=True, pady=(2, 0))
 
         self._set_live_hint(self.settings["live_mode"])   # show the hint only if the mode has one
 
@@ -1290,22 +1288,15 @@ class App:
         self._pending_btn.config(
             text=t("app.btn.pending_count", n=waiting) if waiting else t("app.btn.pending"))
 
-    def _render_log(self):
-        """Redraw the activity card: newest message on top and brightest, older ones faded."""
-        for widget in self._log_inner.winfo_children():
-            widget.destroy()
-        for i, line in enumerate(self._log_lines):
-            tk.Label(self._log_inner, text=line, bg=BG_PANEL,
-                     fg=TEXT_SUB if i == 0 else TEXT_DIM, font=(SANS, 8),
-                     wraplength=LEFT_W - 60, justify="left", anchor="w").pack(
-                         fill=tk.X, anchor="w", pady=1)
-
     def _log(self, msg: str, window: bool = True):
         now = datetime.now()
         if window:
-            self._log_lines.insert(0, msg)
-            del self._log_lines[4:]          # keep only the few most recent on screen
-            self._render_log()
+            self._log_box.config(state=tk.NORMAL)
+            self._log_box.insert(tk.END, msg + "\n")
+            if int(self._log_box.index("end-1c").split(".")[0]) > 400:   # cap the on-screen log
+                self._log_box.delete("1.0", "2.0")
+            self._log_box.see(tk.END)
+            self._log_box.config(state=tk.DISABLED)
         try:   # also keep a log file for troubleshooting (one older copy is kept)
             path = config.log_path()
             path.parent.mkdir(parents=True, exist_ok=True)
