@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.6.0
 
 ### New
 - **Auto-process only on AC power.** When a recording stops, Meeting Recorder now
@@ -22,6 +22,9 @@
   the app's dark style, and dark scrollbars and a dark Settings title bar (the native ones
   stayed light). The Settings window is shorter, scrolls instead of running off-screen, and
   the Live options moved into their own tab.
+- **The activity log scrolls again.** The recent-activity panel from 1.5.0 could cut off long
+  messages, so the log is back to a dark, themed scrollable box (newest line at the bottom);
+  the full timestamped history still goes to the log file.
 
 ## 1.5.0
 
