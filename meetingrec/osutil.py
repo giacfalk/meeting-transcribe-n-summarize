@@ -49,6 +49,23 @@ def documents_dir() -> Path:
     return home / "Documents"
 
 
+def on_external_power() -> bool:
+    """Whether the machine is on AC power (mains), rather than running on battery.
+
+    True on AC power, and also whenever it can't be told for sure -- a desktop with no
+    battery, an unknown charging state, or psutil being unavailable -- so auto-processing
+    is only ever held back when we are certain the machine is on battery.
+    """
+    try:
+        import psutil
+        battery = psutil.sensors_battery()
+    except Exception:
+        return True
+    if battery is None or battery.power_plugged is None:
+        return True
+    return bool(battery.power_plugged)
+
+
 def set_dark_titlebar(window) -> None:
     """Give a Tk window the dark Windows 11 title bar. No-op off Windows."""
     if not WINDOWS:

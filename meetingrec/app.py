@@ -718,6 +718,17 @@ class App:
         self._refresh_status()
         threading.Thread(target=self._finalize, args=(recorder, wav, live), daemon=True).start()
 
+    def _should_auto_process(self) -> bool:
+        """Whether to transcribe + summarize automatically when a recording stops, per the
+        auto_process setting: always, never (manual), or -- the default -- only on AC power
+        so it doesn't drain a laptop battery."""
+        mode = self.settings.get("auto_process", "plugged-in")
+        if mode == "always":
+            return True
+        if mode == "manual":
+            return False
+        return osutil.on_external_power()
+
     def _finalize(self, recorder: DualChannelRecorder, wav: Path, live=None):
         """Stop the audio streams, close the .wav and queue it (worker thread)."""
         frames = recorder.stop()
@@ -726,10 +737,18 @@ class App:
                 live.stop()      # transcribe the last few seconds into the live draft
             except Exception as exc:
                 self._log_from_thread(f"Live transcription stop error: {exc}")
-        if frames:
+        if frames and self._should_auto_process():
             self._job_queue.put(wav)
             self._log_from_thread(f"Saved {wav.name} ({recorder.duration_seconds:.0f}s) "
                                   "- queued for transcription.")
+        elif frames:
+            # On battery (or auto-process off): keep the recording and let the user run
+            # 'Process pending' when they like. Dropping it from _pending makes it show up
+            # as a waiting file in that button's count.
+            with self._pending_lock:
+                self._pending.discard(wav)
+            self._log_from_thread(f"Saved {wav.name} ({recorder.duration_seconds:.0f}s). On "
+                                  "battery - click 'Process pending' to transcribe/summarize.")
         else:
             wav.unlink(missing_ok=True)
             with self._pending_lock:

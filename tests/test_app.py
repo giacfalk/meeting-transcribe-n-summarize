@@ -176,3 +176,15 @@ def test_meeting_prompt_offers_and_remembers_no(app):
     assert app._prompt_win is None
     app._call_ended("Zoom")
     assert "Zoom" not in app._declined                      # next call asks again
+
+
+def test_auto_process_follows_setting_and_power(app, monkeypatch):
+    app.settings = {**app.settings, "auto_process": "always"}
+    assert app._should_auto_process() is True
+    app.settings = {**app.settings, "auto_process": "manual"}
+    assert app._should_auto_process() is False
+    app.settings = {**app.settings, "auto_process": "plugged-in"}
+    monkeypatch.setattr("meetingrec.osutil.on_external_power", lambda: True)
+    assert app._should_auto_process() is True                # on AC: process
+    monkeypatch.setattr("meetingrec.osutil.on_external_power", lambda: False)
+    assert app._should_auto_process() is False               # on battery: hold for manual

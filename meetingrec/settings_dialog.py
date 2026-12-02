@@ -345,6 +345,20 @@ class SettingsDialog(tk.Toplevel):
         self.v_min_tray = self._check(f, t("settings.behavior.min_tray"), "minimize_to_tray",
                                       enabled=can_tray)
 
+        self._auto_process_by_label = {
+            t("settings.behavior.auto_process.plugged"): "plugged-in",
+            t("settings.behavior.auto_process.always"): "always",
+            t("settings.behavior.auto_process.manual"): "manual",
+        }
+        label_for = {v: k for k, v in self._auto_process_by_label.items()}
+        cur = self._s.get("auto_process", "plugged-in")
+        self.v_auto_process = tk.StringVar(
+            value=label_for.get(cur, next(iter(self._auto_process_by_label))))
+        self._row(f, t("settings.behavior.auto_process"),
+                  self._combo(f, self.v_auto_process, list(self._auto_process_by_label),
+                              editable=False),
+                  t("settings.behavior.auto_process.hint"))
+
         self._separator(f)
         self._lang_by_name = {i18n.native_name(c): c for c in i18n.LANGUAGES}
         self.v_ui_language = tk.StringVar(value=i18n.native_name(self._s.get("ui_language", "en")))
@@ -456,6 +470,8 @@ class SettingsDialog(tk.Toplevel):
             "meeting_apps": [a.strip() for a in self.v_apps.get().split(",") if a.strip()],
             "tray_icon": self.v_tray.get(),
             "minimize_to_tray": self.v_min_tray.get(),
+            "auto_process": self._auto_process_by_label.get(self.v_auto_process.get(),
+                                                            "plugged-in"),
             "ui_language": self._lang_by_name.get(self.v_ui_language.get(), "en"),
         }
 

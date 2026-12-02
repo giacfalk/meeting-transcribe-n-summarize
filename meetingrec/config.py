@@ -13,6 +13,8 @@ DEVICES = ["cpu", "auto", "cuda"]
 SUMMARY_BACKENDS = ["claude-cli", "anthropic-api", "openai-api", "ollama", "none"]
 # Live ("near real time") draft while recording. off = transcribe only at stop.
 LIVE_MODES = ["off", "transcript", "transcript+notes", "auto-notes"]
+# When to transcribe + summarize after recording stops: only on AC power, always, or never.
+AUTO_PROCESS = ["plugged-in", "always", "manual"]
 
 HELP_URL = "https://github.com/giacfalk/meeting-transcribe-n-summarize#configuration"
 
@@ -44,6 +46,9 @@ DEFAULTS: dict = {
     "others_label": "Others",
     "keep_audio": False,            # keep the .wav next to the transcript
     "write_srt": False,             # also write an .srt subtitle file
+    "auto_process": "plugged-in",   # transcribe + summarize when recording stops:
+                                    # "plugged-in" (only on AC power, to save the battery),
+                                    # "always", or "manual" (only via Process pending)
     "silence_timeout": 120,         # seconds of silence before recording stops itself
     "silence_threshold": 0.01,      # chunk RMS at/below this counts as silence (0.0-1.0)
     "hotkey": "",                   # global start/stop shortcut, e.g. "ctrl+alt+r"; "" = off
@@ -62,7 +67,7 @@ DEFAULTS: dict = {
 }
 
 _CHOICES = {"device": DEVICES, "summary_backend": SUMMARY_BACKENDS, "live_mode": LIVE_MODES,
-            "ui_language": list(i18n.LANGUAGES)}
+            "ui_language": list(i18n.LANGUAGES), "auto_process": AUTO_PROCESS}
 
 
 def defaults() -> dict:

@@ -113,6 +113,11 @@
   "settings.behavior.tray": "Show an icon in the notification area",
   "settings.behavior.tray.hint.unsupported": "Not available on this system",
   "settings.behavior.min_tray": "Minimizing hides the window to the tray",
+  "settings.behavior.auto_process": "Auto-process on stop",
+  "settings.behavior.auto_process.hint": "Transcribe and summarize when a recording stops. \"Only on AC power\" skips it on battery to save power; the recording is kept, so you can run Process pending any time.",
+  "settings.behavior.auto_process.plugged": "Only on AC power",
+  "settings.behavior.auto_process.always": "Always",
+  "settings.behavior.auto_process.manual": "Manual only",
   "settings.behavior.ui_language": "App language",
 
   "settings.error.hotkey": "Hotkey: {detail}",

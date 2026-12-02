@@ -35,7 +35,7 @@ packaging==26.3
 pefile==2024.8.26
 pillow==12.2.0
 protobuf==7.36.2
-psutil==7.2.2             # call detection: PID -> process name; Windows only
+psutil==7.2.2             # call detection (Windows) + AC-power / battery detection (all)
 pycaw==20260927           # call detection: which apps are capturing the mic; Windows only
 pycparser==3.0
 pydantic==2.13.5

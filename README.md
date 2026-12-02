@@ -229,6 +229,7 @@ the file.
 | `mic_label` / `others_label` | `"Me"` / `"Others"` | The labels used in transcripts |
 | `keep_audio` | `false` | Keep the `.wav` next to the transcript |
 | `write_srt` | `false` | Also write an `.srt` subtitle file |
+| `auto_process` | `"plugged-in"` | When to transcribe + summarize after a recording stops: `"plugged-in"` (only on AC power, to spare the battery), `"always"`, or `"manual"` (only when you click *Process pending*). On battery the recording is kept and waits for you. |
 | `silence_timeout` | `120` | Seconds of silence before recording stops itself (`0` = never) |
 | `silence_threshold` | `0.01` | Audio level (0-1) counted as silence. Used for auto-stop, and a channel that never gets louder than this isn't transcribed. |
 | `hotkey` | `""` | Global start/stop shortcut, e.g. `"ctrl+alt+r"`. It works even when the app is minimized. On Linux it needs X11; not available on macOS yet. |
