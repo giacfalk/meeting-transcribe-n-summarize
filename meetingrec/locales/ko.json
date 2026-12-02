@@ -53,6 +53,8 @@
   "settings.transcription.model.hint": "large-v3-turbo: 속도 대비 최고 정확도, tiny/base: 가장 빠름",
   "settings.transcription.language": "언어",
   "settings.transcription.language.hint": "자동 감지가 잘못될 경우 설정하세요 (예: 여러 언어가 섞인 회의)",
+  "settings.transcription.language_pool": "자동 감지 언어 제한",
+  "settings.transcription.language_pool.hint": "언어가 자동 감지로 설정된 경우 이 언어 중에서만 선택합니다(en, it처럼 쉼표로 구분된 코드). 비워 두면 모든 언어.",
   "settings.transcription.device": "실행 장치",
   "settings.transcription.device.hint": "auto / cuda: NVIDIA GPU가 있으면 사용하고, 없으면 CPU 사용",
   "settings.transcription.labels": "화자 구분 (나 / 다른 참석자)",

@@ -53,6 +53,8 @@
   "settings.transcription.model.hint": "large-v3-turbo: beste Genauigkeit im Verhältnis zur Geschwindigkeit; tiny/base: am schnellsten",
   "settings.transcription.language": "Sprache",
   "settings.transcription.language.hint": "Festlegen, falls die automatische Erkennung danebenliegt (z. B. bei mehrsprachigen Meetings)",
+  "settings.transcription.language_pool": "Automatische Erkennung beschränken auf",
+  "settings.transcription.language_pool.hint": "Wenn „Sprache“ auf „Automatisch erkennen“ steht, nur aus diesen wählen (kommagetrennte Codes wie en, it). Leer = beliebige Sprache.",
   "settings.transcription.device": "Ausführen auf",
   "settings.transcription.device.hint": "auto / cuda nutzen eine NVIDIA-GPU, falls vorhanden, sonst die CPU",
   "settings.transcription.labels": "Sprecher kennzeichnen (ich / andere)",

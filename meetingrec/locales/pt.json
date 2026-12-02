@@ -53,6 +53,8 @@
   "settings.transcription.model.hint": "large-v3-turbo: melhor precisão para a velocidade; tiny/base: mais rápidos",
   "settings.transcription.language": "Idioma",
   "settings.transcription.language.hint": "Defina-o se a detecção automática errar (ex.: reuniões em vários idiomas)",
+  "settings.transcription.language_pool": "Limitar a deteção automática a",
+  "settings.transcription.language_pool.hint": "Quando o Idioma está em Deteção automática, escolher apenas entre estes (códigos separados por vírgulas, como en, it). Vazio = qualquer idioma.",
   "settings.transcription.device": "Executar em",
   "settings.transcription.device.hint": "auto / cuda usam uma GPU NVIDIA, se disponível; caso contrário, a CPU",
   "settings.transcription.labels": "Identificar falantes (eu / outros)",

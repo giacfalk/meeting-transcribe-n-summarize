@@ -917,7 +917,7 @@ class App:
             segs = transcribe_recording(
                 wav, Transcriber(log=self._log_from_thread),
                 model=s["live_model"] or "base", device=s["device"],
-                language=s["language"].strip() or None,
+                language=s["language"].strip() or None, language_pool=s["language_pool"],
                 speaker_labels=False, silence_threshold=s["silence_threshold"])
         except Exception as exc:
             self._log_from_thread(f"Catch-up transcription failed: {exc}")
@@ -1126,9 +1126,9 @@ class App:
         self._log_from_thread(f"Transcribing {wav.name}...")
         segments = transcribe_recording(
             wav, self._transcriber, model=s["whisper_model"], device=s["device"],
-            language=s["language"].strip() or None, speaker_labels=s["speaker_labels"],
-            mic_label=s["mic_label"], others_label=s["others_label"],
-            silence_threshold=s["silence_threshold"],
+            language=s["language"].strip() or None, language_pool=s["language_pool"],
+            speaker_labels=s["speaker_labels"], mic_label=s["mic_label"],
+            others_label=s["others_label"], silence_threshold=s["silence_threshold"],
         )
 
         started = files.parse_stamp(wav)

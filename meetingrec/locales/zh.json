@@ -53,6 +53,8 @@
   "settings.transcription.model.hint": "large-v3-turbo：兼顾速度的最佳准确度；tiny/base：速度最快",
   "settings.transcription.language": "语言",
   "settings.transcription.language.hint": "如果自动检测出错（例如多语言混合的会议），请手动设置",
+  "settings.transcription.language_pool": "自动检测范围限定为",
+  "settings.transcription.language_pool.hint": "当语言设为“自动检测”时，仅在这些语言中选择（以逗号分隔的语言代码，如 en, it）。留空 = 任意语言。",
   "settings.transcription.device": "运行设备",
   "settings.transcription.device.hint": "auto / cuda：如有 NVIDIA GPU 则使用 GPU，否则使用 CPU",
   "settings.transcription.labels": "标注发言人（我 / 其他人）",

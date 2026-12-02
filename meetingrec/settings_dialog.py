@@ -273,6 +273,10 @@ class SettingsDialog(tk.Toplevel):
         self._row(f, t("settings.transcription.language"),
                   self._combo(f, self.v_language, [self._auto, *_WHISPER_LANGS]),
                   t("settings.transcription.language.hint"))
+        self.v_language_pool = tk.StringVar(value=", ".join(self._s.get("language_pool", [])))
+        self._row(f, t("settings.transcription.language_pool"),
+                  self._entry_var(f, self.v_language_pool),
+                  t("settings.transcription.language_pool.hint"))
         self.v_device = tk.StringVar(value=self._s["device"])
         self._row(f, t("settings.transcription.device"),
                   self._combo(f, self.v_device, config.DEVICES, editable=False),
@@ -478,6 +482,8 @@ class SettingsDialog(tk.Toplevel):
         return {
             "whisper_model": self.v_model.get().strip() or "base",
             "language": "" if language == self._auto else language,
+            "language_pool": [c.strip().lower() for c in self.v_language_pool.get().split(",")
+                              if c.strip()],
             "device": self.v_device.get(),
             "live_mode": self.v_live_mode.get(),
             "live_model": self.v_live_model.get().strip() or "base",

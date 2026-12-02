@@ -53,6 +53,8 @@
   "settings.transcription.model.hint": "large-v3-turbo: गति के हिसाब से सबसे अच्छी सटीकता; tiny/base: सबसे तेज़",
   "settings.transcription.language": "भाषा",
   "settings.transcription.language.hint": "अगर स्वतः पहचान गलत अनुमान लगाए तो इसे सेट करें (जैसे मिश्रित भाषा वाली मीटिंग)",
+  "settings.transcription.language_pool": "ऑटो-डिटेक्ट को इन तक सीमित करें",
+  "settings.transcription.language_pool.hint": "जब भाषा ऑटो-डिटेक्ट पर हो, तो केवल इनमें से चुनें (कॉमा से अलग किए गए कोड, जैसे en, it)। खाली = कोई भी भाषा।",
   "settings.transcription.device": "इस पर चलाएँ",
   "settings.transcription.device.hint": "auto / cuda उपलब्ध होने पर NVIDIA GPU का, अन्यथा CPU का उपयोग करते हैं",
   "settings.transcription.labels": "वक्ताओं को लेबल करें (मैं / अन्य)",

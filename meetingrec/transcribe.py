@@ -74,17 +74,25 @@ class Transcriber:
         return self._model
 
     def transcribe(self, audio, size: str, device: str = "cpu",
-                   language: str | None = None) -> list[Segment]:
-        """Transcribe a 16 kHz float32 array (or a file path) into segments."""
+                   language: str | None = None,
+                   language_pool: list | None = None) -> list[Segment]:
+        """Transcribe a 16 kHz float32 array (or a file path) into segments.
+
+        With no fixed `language` but a `language_pool`, detection is restricted to that
+        pool -- e.g. auto-detect only between English and Italian.
+        """
         model = self.load(size, device)
+        lang = language or None
+        if lang is None and language_pool and not isinstance(audio, str):
+            lang = _detect_in_pool(model, audio, language_pool)
         try:
-            return self._run(model, audio, language)
+            return self._run(model, audio, lang)
         except Exception as exc:
             # A missing cuBLAS/cuDNN DLL only shows up once inference starts.
             if self.device_used != "cuda":
                 raise
             self._log(f"GPU transcription failed ({exc}); retrying on the CPU.")
-            return self._run(self.load(size, "cpu"), audio, language)
+            return self._run(self.load(size, "cpu"), audio, lang)
 
     @staticmethod
     def _run(model, audio, language) -> list[Segment]:
@@ -97,9 +105,30 @@ class Transcriber:
         return [s for s in out if s.text]
 
 
+def _detect_in_pool(model, audio, pool) -> str | None:
+    """The most likely language within `pool`, or None to leave it to full auto-detect.
+
+    Best-effort and faster-whisper only; any failure (or no match in the pool) falls
+    back to full auto-detect so a bad pool never blocks transcription.
+    """
+    if BACKEND != "faster_whisper" or not pool:
+        return None
+    wanted = {str(code).strip().lower() for code in pool if str(code).strip()}
+    if not wanted:
+        return None
+    try:
+        result = model.detect_language(audio)
+        all_probs = result[2] if len(result) >= 3 else []
+        ranked = [(lang, prob) for lang, prob in all_probs if str(lang).lower() in wanted]
+    except Exception:
+        return None
+    return max(ranked, key=lambda lp: lp[1])[0] if ranked else None
+
+
 # -- Recording -> segments -------------------------------------------------
 def transcribe_recording(path: Path, transcriber: Transcriber, *, model: str,
                          device: str = "cpu", language: str | None = None,
+                         language_pool: list | None = None,
                          speaker_labels: bool = True, mic_label: str = "Me",
                          others_label: str = "Others",
                          silence_threshold: float = 0.0) -> list[Segment]:
@@ -111,7 +140,7 @@ def transcribe_recording(path: Path, transcriber: Transcriber, *, model: str,
     channels, sr = read_channels(path)
     if sr != SAMPLE_RATE:
         # Not one of ours: let the decoder downmix and resample.
-        return transcriber.transcribe(str(path), model, device, language)
+        return transcriber.transcribe(str(path), model, device, language, language_pool)
 
     def audible(audio) -> bool:
         return loudest_chunk_rms(audio, sr) > silence_threshold
@@ -121,7 +150,7 @@ def transcribe_recording(path: Path, transcriber: Transcriber, *, model: str,
         for audio, label in ((channels[0], mic_label), (channels[1], others_label)):
             if not audible(audio):
                 continue   # silent channel, e.g. a muted mic or no loopback device
-            for s in transcriber.transcribe(audio, model, device, language):
+            for s in transcriber.transcribe(audio, model, device, language, language_pool):
                 s.speaker = label
                 segments.append(s)
         return merge_speakers(segments, mic_label, others_label)
@@ -132,7 +161,8 @@ def transcribe_recording(path: Path, transcriber: Transcriber, *, model: str,
         mixed = channels[0]   # mono recording from v1.0
     if not audible(mixed):
         return []
-    return transcriber.transcribe(mixed.astype(np.float32), model, device, language)
+    return transcriber.transcribe(mixed.astype(np.float32), model, device, language,
+                                  language_pool)
 
 
 def _norm(text: str) -> str:

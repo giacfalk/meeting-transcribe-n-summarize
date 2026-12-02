@@ -53,6 +53,8 @@
   "settings.transcription.model.hint": "large-v3-turbo: 速度に対して精度が最も高い、tiny/base: 最速",
   "settings.transcription.language": "言語",
   "settings.transcription.language.hint": "自動検出が誤る場合に設定してください（例: 複数の言語が混在する会議）",
+  "settings.transcription.language_pool": "自動検出の対象言語",
+  "settings.transcription.language_pool.hint": "「言語」が自動検出の場合、ここで指定した言語からのみ選択します（en, it のようなコードをカンマ区切りで入力）。空欄の場合はすべての言語が対象です。",
   "settings.transcription.device": "実行デバイス",
   "settings.transcription.device.hint": "auto / cuda は NVIDIA GPU があれば使用し、なければ CPU を使用します",
   "settings.transcription.labels": "話者にラベルを付ける（自分 / 他の参加者）",

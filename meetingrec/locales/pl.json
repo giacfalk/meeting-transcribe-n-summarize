@@ -53,6 +53,8 @@
   "settings.transcription.model.hint": "large-v3-turbo: najlepsza dokładność względem szybkości; tiny/base: najszybsze",
   "settings.transcription.language": "Język",
   "settings.transcription.language.hint": "Ustaw, jeśli automatyczne wykrywanie się myli (np. spotkania w kilku językach)",
+  "settings.transcription.language_pool": "Ogranicz autowykrywanie do",
+  "settings.transcription.language_pool.hint": "Gdy Język ma wartość Autowykrywanie, wybieraj tylko spośród tych (kody oddzielone przecinkami, np. en, it). Puste = dowolny język.",
   "settings.transcription.device": "Uruchamiaj na",
   "settings.transcription.device.hint": "auto / cuda używają karty graficznej NVIDIA, jeśli jest dostępna, w przeciwnym razie CPU",
   "settings.transcription.labels": "Oznaczaj mówiących (ja / inni)",

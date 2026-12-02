@@ -31,6 +31,8 @@ DEFAULTS: dict = {
     "whisper_model": "base",        # see WHISPER_MODELS (any faster-whisper name works)
     "device": "cpu",                # cpu | auto (GPU if available) | cuda
     "language": "",                 # "" = auto-detect; or a code such as "en", "it", "de"
+    "language_pool": [],            # when auto-detecting, only pick among these codes
+                                    # (e.g. ["en", "it"]); [] = any language
     "live_mode": "off",             # off | transcript | transcript+notes | auto-notes
     "live_model": "base",           # Whisper model for the live draft (small/fast is best)
     "live_interval": 15,            # seconds between live transcription passes

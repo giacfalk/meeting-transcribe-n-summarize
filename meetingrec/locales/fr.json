@@ -53,6 +53,8 @@
   "settings.transcription.model.hint": "large-v3-turbo : meilleure précision pour la vitesse ; tiny/base : les plus rapides",
   "settings.transcription.language": "Langue",
   "settings.transcription.language.hint": "À définir si la détection automatique se trompe (p. ex. réunions multilingues)",
+  "settings.transcription.language_pool": "Limiter la détection auto à",
+  "settings.transcription.language_pool.hint": "Lorsque la langue est en détection automatique, choisir uniquement parmi celles-ci (codes séparés par des virgules, comme en, it). Vide = toutes les langues.",
   "settings.transcription.device": "Exécuter sur",
   "settings.transcription.device.hint": "auto / cuda utilisent un GPU NVIDIA si disponible, sinon le CPU",
   "settings.transcription.labels": "Identifier les intervenants (moi / autres)",

@@ -53,6 +53,8 @@
   "settings.transcription.model.hint": "large-v3-turbo: найкраща точність відносно швидкості; tiny/base: найшвидші",
   "settings.transcription.language": "Мова",
   "settings.transcription.language.hint": "Укажіть її, якщо автовизначення помиляється (напр., на зустрічах кількома мовами)",
+  "settings.transcription.language_pool": "Обмежити автовизначення до",
+  "settings.transcription.language_pool.hint": "Коли для мови вибрано автовизначення, вибирати лише серед цих мов (коди через кому, наприклад en, it). Порожньо — будь-яка мова.",
   "settings.transcription.device": "Виконувати на",
   "settings.transcription.device.hint": "auto / cuda використовують GPU NVIDIA, якщо він доступний, інакше CPU",
   "settings.transcription.labels": "Позначати мовців (я / інші)",

@@ -53,6 +53,8 @@
   "settings.transcription.model.hint": "large-v3-turbo: beste nauwkeurigheid voor de snelheid; tiny/base: snelst",
   "settings.transcription.language": "Taal",
   "settings.transcription.language.hint": "Stel dit in als de automatische detectie verkeerd gokt (bijv. meertalige vergaderingen)",
+  "settings.transcription.language_pool": "Automatische detectie beperken tot",
+  "settings.transcription.language_pool.hint": "Als Taal op Automatisch detecteren staat, wordt alleen hieruit gekozen (codes gescheiden door komma's, zoals en, it). Leeg = elke taal.",
   "settings.transcription.device": "Uitvoeren op",
   "settings.transcription.device.hint": "auto / cuda gebruiken een NVIDIA-GPU indien beschikbaar, anders de CPU",
   "settings.transcription.labels": "Sprekers labelen (ik / anderen)",

@@ -53,6 +53,8 @@
   "settings.transcription.model.hint": "2179d120cac5",
   "settings.transcription.language": "89b86ab0e66f",
   "settings.transcription.language.hint": "76fc93f1ace8",
+  "settings.transcription.language_pool": "bd48c823b80e",
+  "settings.transcription.language_pool.hint": "0e8a89902a3b",
   "settings.transcription.device": "c58e8a1e27fb",
   "settings.transcription.device.hint": "a17837a82207",
   "settings.transcription.labels": "927ee05d44c0",

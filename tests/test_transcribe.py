@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 
+from meetingrec import config, transcribe
 from meetingrec.audio import StereoWavWriter
 from meetingrec.transcribe import (
     Segment,
@@ -59,7 +60,7 @@ class FakeTranscriber:
     def __init__(self):
         self.calls = []
 
-    def transcribe(self, audio, size, device="cpu", language=None):
+    def transcribe(self, audio, size, device="cpu", language=None, language_pool=None):
         self.calls.append(audio)
         return [Segment(0.0, 1.0, f"level {float(np.max(audio)):.1f}")]
 
@@ -106,6 +107,59 @@ def test_room_noise_below_silence_threshold_is_not_transcribed(tmp_path):
         assert transcribe_recording(path, t, model="tiny", speaker_labels=labels,
                                     silence_threshold=0.01) == []
         assert t.calls == []
+
+
+class _PoolModel:
+    def detect_language(self, audio):
+        return ("de", 0.5, [("de", 0.5), ("en", 0.3), ("it", 0.2)])
+
+
+def test_detect_in_pool_picks_the_best_within_the_pool(monkeypatch):
+    monkeypatch.setattr(transcribe, "BACKEND", "faster_whisper")
+    m = _PoolModel()
+    assert transcribe._detect_in_pool(m, [0.0], ["en", "it"]) == "en"   # highest-ranked in pool
+    assert transcribe._detect_in_pool(m, [0.0], []) is None             # no pool -> full auto
+    assert transcribe._detect_in_pool(m, [0.0], ["fr"]) is None         # none in pool -> auto
+
+
+def test_detect_in_pool_falls_back_on_any_error(monkeypatch):
+    monkeypatch.setattr(transcribe, "BACKEND", "faster_whisper")
+
+    class _Boom:
+        def detect_language(self, audio):
+            raise RuntimeError("detection unavailable")
+
+    assert transcribe._detect_in_pool(_Boom(), [0.0], ["en"]) is None   # never blocks
+
+
+def test_language_pool_restricts_auto_detect(tmp_path, monkeypatch):
+    monkeypatch.setattr(transcribe, "BACKEND", "faster_whisper")
+    captured = {}
+
+    class Recorder(Transcriber):
+        def __init__(self):
+            pass
+
+        def load(self, size, device="cpu"):
+            return _PoolModel()
+
+        def _run(self, model, audio, language):
+            captured["language"] = language
+            return [Segment(0.0, 1.0, "hi")]
+
+    path = tmp_path / "m.wav"
+    _stereo(path, np.full(16_000, 0.5, np.float32), np.zeros(16_000, np.float32))
+    transcribe_recording(path, Recorder(), model="tiny", language=None,
+                         language_pool=["en", "it"])
+    assert captured["language"] == "en"   # auto-detect was pinned to the pool's best match
+
+
+def test_language_pool_setting_is_a_list(tmp_path):
+    path = tmp_path / "settings.json"
+    config.save_settings({**config.defaults(), "language_pool": ["en", "it"]}, path)
+    assert config.load_settings(path)[0]["language_pool"] == ["en", "it"]
+    config.save_settings({**config.defaults(), "language_pool": "en,it"}, path)   # wrong type
+    assert config.load_settings(path)[0]["language_pool"] == []                   # -> default
 
 
 def test_labels_off_mixes_and_v1_mono_files_still_work(tmp_path):

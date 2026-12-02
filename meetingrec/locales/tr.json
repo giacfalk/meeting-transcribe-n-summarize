@@ -53,6 +53,8 @@
   "settings.transcription.model.hint": "large-v3-turbo: hızına göre en iyi doğruluk; tiny/base: en hızlı",
   "settings.transcription.language": "Dil",
   "settings.transcription.language.hint": "Otomatik algılama yanlış tahmin ederse ayarlayın (ör. birden fazla dilin konuşulduğu toplantılar)",
+  "settings.transcription.language_pool": "Otomatik algılamayı şunlarla sınırla",
+  "settings.transcription.language_pool.hint": "Dil, Otomatik algıla olarak ayarlandığında yalnızca bunlar arasından seç (en, it gibi virgülle ayrılmış kodlar). Boş = herhangi bir dil.",
   "settings.transcription.device": "Çalıştırma aygıtı",
   "settings.transcription.device.hint": "auto / cuda, varsa NVIDIA GPU'yu, yoksa CPU'yu kullanır",
   "settings.transcription.labels": "Konuşmacıları etiketle (ben / diğerleri)",

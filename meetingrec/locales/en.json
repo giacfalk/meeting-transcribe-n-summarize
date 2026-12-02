@@ -56,6 +56,8 @@
   "settings.transcription.model.hint": "large-v3-turbo: best accuracy for the speed; tiny/base: fastest",
   "settings.transcription.language": "Language",
   "settings.transcription.language.hint": "Set it if auto-detection guesses wrong (e.g. mixed-language meetings)",
+  "settings.transcription.language_pool": "Limit auto-detect to",
+  "settings.transcription.language_pool.hint": "When Language is Auto-detect, only pick among these (comma-separated codes like en, it). Empty = any language.",
   "settings.transcription.device": "Run on",
   "settings.transcription.device.hint": "auto / cuda use an NVIDIA GPU if available, otherwise the CPU",
   "settings.transcription.labels": "Label speakers (me / others)",

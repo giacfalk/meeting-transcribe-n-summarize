@@ -53,6 +53,8 @@
   "settings.transcription.model.hint": "large-v3-turbo: лучшая точность при такой скорости; tiny/base: самые быстрые",
   "settings.transcription.language": "Язык",
   "settings.transcription.language.hint": "Укажите, если автоопределение ошибается (например, на встречах на нескольких языках)",
+  "settings.transcription.language_pool": "Ограничить автоопределение",
+  "settings.transcription.language_pool.hint": "Если для языка выбрано автоопределение, выбирать только из этих языков (коды через запятую, например en, it). Пусто — любой язык.",
   "settings.transcription.device": "Выполнять на",
   "settings.transcription.device.hint": "auto / cuda используют GPU NVIDIA, если он доступен, иначе CPU",
   "settings.transcription.labels": "Помечать говорящих (я / другие)",

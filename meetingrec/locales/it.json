@@ -53,6 +53,8 @@
   "settings.transcription.model.hint": "large-v3-turbo: massima precisione in rapporto alla velocità; tiny/base: i più veloci",
   "settings.transcription.language": "Lingua",
   "settings.transcription.language.hint": "Impostala se il rilevamento automatico sbaglia (es. riunioni in più lingue)",
+  "settings.transcription.language_pool": "Limita il rilevamento automatico a",
+  "settings.transcription.language_pool.hint": "Quando Lingua è impostata su Rilevamento automatico, scegli solo tra queste (codici separati da virgola come en, it). Vuoto = qualsiasi lingua.",
   "settings.transcription.device": "Esegui su",
   "settings.transcription.device.hint": "auto / cuda usano una GPU NVIDIA se disponibile, altrimenti la CPU",
   "settings.transcription.labels": "Etichetta i parlanti (io / altri)",
