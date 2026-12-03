@@ -18,6 +18,9 @@ jobs:
   test:
     name: Test (${{ matrix.os }}, Python ${{ matrix.python }})
     runs-on: ${{ matrix.os }}
+    # macOS is an experimental target and its hosted runners are often unavailable;
+    # don't let a flaky or un-acquirable macOS leg block the Windows/Linux release.
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     strategy:
       fail-fast: false
       matrix:
@@ -49,6 +52,9 @@ jobs:
     name: Build (${{ matrix.name }})
     needs: test
     runs-on: ${{ matrix.os }}
+    # The macos-arm64 leg is marked optional below, so a GitHub macOS-runner outage
+    # (job "not acquired by Runner of type hosted") can't block the Windows/Linux release.
+    continue-on-error: ${{ matrix.optional || false }}
     strategy:
       fail-fast: false
       matrix:
@@ -59,6 +65,7 @@ jobs:
             os: ubuntu-22.04     # older glibc, so the bundle also runs on older distributions
           - name: macos-arm64
             os: macos-latest
+            optional: true       # don't let macOS runner capacity block the release
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
